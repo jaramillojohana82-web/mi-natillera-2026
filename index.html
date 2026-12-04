@@ -4,15 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0F172A" />
-  <title>Mi Natillera 2026</title>
+  <title>Natillera Pro 2026</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- ENCABEZADO SUPERIOR -->
-  <header class="app-header">
+  <header class="app-header no-print">
     <div>
-      <h1>🏦 Natillera 2026</h1>
+      <h1>🏦 Natillera Pro 2026</h1>
       <p id="subtitulo-estado">Conectando con Google Sheets...</p>
     </div>
     <div class="header-actions">
@@ -21,14 +20,13 @@
     </div>
   </header>
 
-  <!-- CONTENEDOR PRINCIPAL -->
-  <main class="app-content">
+  <main class="app-content no-print">
 
-    <!-- PANTALLA 1: INICIO Y ARQUEO DE CAJA -->
-    <section id="tab-dashboard" class="tab-view active">
+    <!-- PANTALLA 1: CAJA EN VIVO, SEMÁFORO DE LIQUIDEZ, GASTOS Y ARQUEO -->
+    <section id="tab-caja" class="tab-view active">
       <div class="card hero-card">
-        <span class="card-label">✅ TOTAL DINERO DISPONIBLE HOY</span>
-        <h2 id="kpi-disponible">$0</h2>
+        <span class="card-label">✅ DINERO REAL DISPONIBLE HOY</span>
+        <h2 id="kpi-liquido">$0</h2>
         <div class="bolsillos-grid">
           <div class="bolsillo">
             <span>💵 Efectivo</span>
@@ -39,221 +37,363 @@
             <strong id="kpi-nequi">$0</strong>
           </div>
           <div class="bolsillo">
-            <span>🏦 Bancolombia</span>
+            <span>🏦 Cuenta</span>
             <strong id="kpi-bancolombia">$0</strong>
+          </div>
+        </div>
+        <div class="hero-btn-row">
+          <button id="btn-abrir-traslado" class="btn-outline-light">🔄 Mover Bolsillos</button>
+          <button id="btn-abrir-gasto" class="btn-outline-light">🧾 Gasto / Premio</button>
+          <button id="btn-abrir-arqueo" class="btn-outline-light">🔍 Arqueo Físico</button>
+        </div>
+      </div>
+
+      <!-- SEMÁFORO DE GANANCIA ASEGURADA VS. PROYECTADA -->
+      <div class="card safety-card">
+        <div class="safety-top">
+          <strong>🚦 Semáforo de Liquidez y Ganancia Real</strong>
+          <span id="badge-cobertura" class="badge badge-amber">0% cubierto</span>
+        </div>
+        <div class="progress-track">
+          <div id="barra-cobertura" class="progress-fill" style="width:0%"></div>
+        </div>
+        <div class="safety-split">
+          <div class="safety-col">
+            <span>🔒 Ganancia Asegurada en Caja Hoy</span>
+            <strong id="kpi-ganancia-asegurada" class="text-emerald">$0 / socio</strong>
+            <small id="kpi-nota-seguridad">Calculando respaldo...</small>
+          </div>
+          <div class="safety-col">
+            <span>🎯 Ganancia Completa al Cobrar Todo</span>
+            <strong id="kpi-ganancia-actual" class="text-blue">$323.128 / socio</strong>
+            <button id="btn-editar-ganancia" class="btn-link">✏️ Ajustar valor</button>
           </div>
         </div>
       </div>
 
       <div class="kpi-grid">
         <div class="card kpi-box">
-          <span>🤝 Plata en la Calle (Cartera)</span>
-          <strong id="kpi-cartera" class="text-amber">$0</strong>
+          <span>📤 Falta Entregar Socios</span>
+          <strong id="kpi-falta-entregar" class="text-blue">$0</strong>
+          <small id="kpi-avance-entregas">0 / 35 entregados</small>
         </div>
         <div class="card kpi-box">
-          <span>💰 Capital Ahorrado (41 Activos)</span>
-          <strong id="kpi-ahorro" class="text-blue">$0</strong>
+          <span>📥 Falta por Recoger</span>
+          <strong id="kpi-falta-recoger" class="text-amber">$0</strong>
+          <small id="kpi-detalle-recoger">Externos + 4 Socios</small>
         </div>
         <div class="card kpi-box">
-          <span>📈 Bolsa Utilidades Brutas</span>
-          <strong id="kpi-utilidades-brutas" class="text-emerald">$0</strong>
-          <small id="kpi-detalle-bolsa">Intereses + Polla + Rifas</small>
+          <span>👩‍💼 Mi Comisión 3%</span>
+          <strong id="kpi-comision-pend" class="text-emerald">$0</strong>
+          <button id="btn-abrir-comision" class="btn-link">Retirar comisión →</button>
         </div>
         <div class="card kpi-box">
-          <span>👩‍💼 Mi Comisión Admin (3%)</span>
-          <strong id="kpi-comision">$0</strong>
+          <span>🧾 Gastos / Remanente</span>
+          <strong id="kpi-remanente">$0</strong>
+          <small id="kpi-gastos-cierre">Gastos cierre: $0</small>
         </div>
       </div>
 
-      <div class="card highlight-card">
-        <div>
-          <span>🎯 GANANCIA IGUALITARIA POR SOCIO ACTIVO (÷ 41)</span>
-          <h3 id="kpi-ganancia-socio">$0</h3>
-          <small id="kpi-utilidad-neta">Utilidad Neta a Repartir: $0</small>
+      <div id="card-ultimo-arqueo" class="card hidden">
+        <div class="safety-top">
+          <strong>🔍 Último Arqueo Físico Registrado</strong>
+          <span id="badge-ultimo-arqueo" class="badge badge-green">CUADRADO</span>
         </div>
+        <p id="texto-ultimo-arqueo" class="muted-small" style="margin-top:6px;margin-bottom:0;"></p>
       </div>
     </section>
 
-    <!-- PANTALLA 2: REGISTRAR PAGO EN 3 TOQUES + RECIBO WHATSAPP -->
-    <section id="tab-caja" class="tab-view">
+    <!-- PANTALLA 2: LIQUIDACIÓN DE LOS 39 SOCIOS -->
+    <section id="tab-liquidar" class="tab-view">
       <div class="card">
-        <h2>➕ Registrar Pago en 3 Toques</h2>
+        <h2>👥 Liquidación 39 Socios</h2>
+        <input type="text" id="buscador-socios" class="input-lg" placeholder="🔍 Buscar socio por nombre o # boleta..." />
+        <div class="filter-pills" id="filtros-socios">
+          <button class="pill active" data-filtro="TODOS">Todos (39)</button>
+          <button class="pill" data-filtro="PENDIENTES">Por Entregar</button>
+          <button class="pill" data-filtro="DEBEN">Con Deuda / Cruce</button>
+          <button class="pill" data-filtro="ENTREGADOS">Entregados ✅</button>
+        </div>
+        <div id="lista-socios" class="list-container"></div>
+      </div>
+    </section>
 
-        <label class="field-label">1. Buscar Socio o Deudor Particular</label>
-        <input type="text" id="buscador-cliente-caja" class="input-lg" placeholder="🔍 Escribe el nombre (ej. Jorge, Daniel, Vanessa)..." />
-        <select id="select-cliente-caja" class="input-lg">
-          <option value="">-- Selecciona de la lista --</option>
+    <!-- PANTALLA 3: COBROS PENDIENTES (+$19.4M EXTERNOS + 4 SOCIOS) -->
+    <section id="tab-cobros" class="tab-view">
+      <div class="card">
+        <h2>📋 Cobros Pendientes ("Deben.")</h2>
+        <div id="resumen-cobros-bar" class="client-mini-badge">Cargando pendientes...</div>
+        <input type="text" id="buscador-cobros" class="input-lg" placeholder="🔍 Buscar persona que debe..." />
+        <div class="filter-pills" id="filtros-cobros">
+          <button class="pill active" data-filtro="PENDIENTES">Pendientes</button>
+          <button class="pill" data-filtro="TODOS">Todos</button>
+          <button class="pill" data-filtro="PAGADOS">Pagados ✅</button>
+        </div>
+        <div id="lista-cobros" class="list-container"></div>
+      </div>
+    </section>
+
+    <!-- PANTALLA 4: HISTORIAL DE MOVIMIENTOS Y ARQUEOS -->
+    <section id="tab-historial" class="tab-view">
+      <div class="card">
+        <h2>📜 Bitácora de Movimientos y Arqueos</h2>
+        <div class="filter-pills" id="filtros-hist">
+          <button class="pill active" data-filtro="MOVS">Movimientos</button>
+          <button class="pill" data-filtro="ARQUEOS">Arqueos Físicos</button>
+        </div>
+        <div id="lista-historial" class="list-container"></div>
+      </div>
+    </section>
+
+    <!-- PANTALLA 5: REGLAS Y PARAMETRIZACIÓN CICLO 2027 -->
+    <section id="tab-2027" class="tab-view">
+      <div class="card">
+        <h2>🛠️ Constitución y Reglas Ciclo 2027</h2>
+        <p class="muted-small">Deja parametrizadas tus reglas desde ya para arrancar la Natillera 2027 en limpio. Se guardan directamente en tu hoja <code>CONFIG_2027</code>.</p>
+
+        <label class="field-label">1. Método de Reparto de Ganancias 2027</label>
+        <select id="cfg27-reparto" class="input-lg">
+          <option value="IGUALITARIO">Igualitario por cupo activo (todos reciben lo mismo)</option>
+          <option value="PROPORCIONAL_AHORRO_TIEMPO">Proporcional al ahorro y tiempo (estándar VSLA)</option>
         </select>
-        <div id="resumen-cliente-seleccionado" class="client-mini-badge hidden"></div>
 
-        <label class="field-label">2. ¿Qué está pagando?</label>
-        <div class="chip-group" id="grupo-conceptos">
-          <button type="button" class="chip active" data-concepto="Ahorro">💰 Ahorro</button>
-          <button type="button" class="chip" data-concepto="Pago Polla">🎲 Polla ($5.000)</button>
-          <button type="button" class="chip" data-concepto="Pago Rifa Mensual">🎟️ Rifa ($9.000)</button>
-          <button type="button" class="chip" data-concepto="Pago Interés Préstamo">📊 Interés Préstamo</button>
-          <button type="button" class="chip" data-concepto="Abono Capital Préstamo">📉 Abono a Capital</button>
-        </div>
+        <label class="field-label">2. Comisión de Administración (3%)</label>
+        <select id="cfg27-comision-modo" class="input-lg">
+          <option value="OPCION_A_AHORRO">Opción A: 3% sobre el ahorro individual de cada socio</option>
+          <option value="OPCION_B_BOLSA">Opción B: 3% descontado de la bolsa común</option>
+          <option value="OPCION_C_UTILIDADES">Opción C: 3% únicamente sobre las utilidades brutas</option>
+        </select>
 
-        <!-- Selector dinámico de Mes de Rifa -->
-        <div id="bloque-mes-rifa" class="hidden">
-          <label class="field-label">Mes de la Rifa que paga</label>
-          <select id="select-mes-rifa" class="input-lg">
-            <option value="Enero">Enero</option>
-            <option value="Febrero">Febrero</option>
-            <option value="Marzo">Marzo</option>
-            <option value="Abril">Abril</option>
-            <option value="Mayo">Mayo</option>
-            <option value="Junio">Junio</option>
-            <option value="Julio">Julio</option>
-            <option value="Agosto">Agosto</option>
-            <option value="Septiembre">Septiembre</option>
-            <option value="Octubre" selected>Octubre</option>
-            <option value="Noviembre">Noviembre</option>
-            <option value="Diciembre">Diciembre</option>
-          </select>
-        </div>
+        <label class="field-label">3. Préstamos a Particulares (Externos)</label>
+        <select id="cfg27-avalista" class="input-lg">
+          <option value="OBLIGATORIO">Obligatorio amarrar mínimo a 1 socio activo avalista</option>
+          <option value="SOLO_SOCIOS">No prestar a particulares (solo socios activos)</option>
+          <option value="OPCIONAL">Permitir con avalista opcional</option>
+        </select>
 
-        <!-- Selector dinámico de Préstamo Activo -->
-        <div id="bloque-prestamo-ref" class="hidden">
-          <label class="field-label">Selecciona el Préstamo del Cliente</label>
-          <select id="select-prestamo-caja" class="input-lg"></select>
-          <div id="aviso-nuevo-interes" class="calc-alert hidden"></div>
-        </div>
-
-        <label class="field-label">Monto Recibido ($)</label>
-        <input type="number" id="input-monto-caja" class="input-lg monto-input" placeholder="Ej: 50000" inputmode="numeric" />
-
-        <label class="field-label">3. ¿Por dónde entró la plata?</label>
-        <div class="chip-group" id="grupo-medios">
-          <button type="button" class="chip active" data-medio="Efectivo">💵 Efectivo</button>
-          <button type="button" class="chip" data-medio="Nequi">📱 Nequi</button>
-          <button type="button" class="chip" data-medio="Bancolombia">🏦 Bancolombia</button>
-        </div>
-
-        <label class="field-label">📸 Comprobante Nequi/Bancolombia (Opcional - Sube a Drive)</label>
-        <input type="file" id="input-comprobante" accept="image/*" class="input-file" />
-
-        <label class="field-label">Observación (Opcional)</label>
-        <input type="text" id="input-obs-caja" class="input-lg" placeholder="Ej: Pago semana 42 / Abono parcial..." />
-
-        <button type="button" id="btn-guardar-pago" class="btn-primary">✅ Guardar Pago en Google Sheets</button>
-      </div>
-
-      <!-- TARJETA DE RECIBO WHATSAPP EN 1 CLIC -->
-      <div id="card-recibo-whatsapp" class="card whatsapp-card hidden">
-        <h3>🎉 ¡Pago Registrado con Éxito!</h3>
-        <p id="texto-preview-recibo"></p>
-        <button type="button" id="btn-enviar-whatsapp" class="btn-whatsapp">📲 Enviar Recibo por WhatsApp en 1 Clic</button>
-      </div>
-    </section>
-
-    <!-- PANTALLA 3: PRÉSTAMOS Y CALCULADORA INTELIGENTE -->
-    <section id="tab-prestamos" class="tab-view">
-      <div class="card">
-        <h2>🧮 Calculadora Inteligente y Nuevo Préstamo</h2>
-        <label class="field-label">Cliente (Socio o Particular)</label>
-        <input type="text" id="input-deudor-nuevo" class="input-lg" placeholder="Nombre del deudor..." />
-        
         <div class="row-2col">
           <div>
-            <label class="field-label">Monto a Prestar ($)</label>
-            <input type="number" id="input-monto-prestamo" class="input-lg" placeholder="Ej: 1000000" inputmode="numeric" />
+            <label class="field-label">4. Tope Préstamo (x Ahorro)</label>
+            <select id="cfg27-tope" class="input-lg">
+              <option value="1">Máximo 1x su ahorro</option>
+              <option value="2">Máximo 2x su ahorro</option>
+              <option value="3">Máximo 3x su ahorro</option>
+              <option value="0">Sin tope fijo</option>
+            </select>
           </div>
           <div>
-            <label class="field-label">Tasa Mensual</label>
-            <select id="select-tasa-prestamo" class="input-lg">
-              <option value="0.06" selected>6.0% General</option>
-              <option value="0.05">5.0% Preferencial</option>
+            <label class="field-label">5. Tasa General Mensual</label>
+            <select id="cfg27-tasa" class="input-lg">
+              <option value="0.06">6.0% mensual</option>
+              <option value="0.05">5.0% mensual</option>
+              <option value="0.04">4.0% mensual</option>
+              <option value="0.03">3.0% mensual</option>
             </select>
           </div>
         </div>
 
-        <div id="resultado-simulacion-prestamo" class="calc-alert">
-          Cuota de interés mensual estimada: <strong>$0 / mes</strong>
+        <div class="row-2col">
+          <div>
+            <label class="field-label">6. Congelar Préstamos</label>
+            <select id="cfg27-congelamiento" class="input-lg">
+              <option value="60">60 días antes cierre</option>
+              <option value="45">45 días antes cierre</option>
+              <option value="30">30 días antes cierre</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">7. Prelación de Abonos</label>
+            <select id="cfg27-prelacion" class="input-lg">
+              <option value="INTERES_PRIMERO">Intereses vencidos primero</option>
+              <option value="LIBRE">A elección del deudor</option>
+            </select>
+          </div>
         </div>
 
-        <label class="field-label">Sale del bolsillo de:</label>
-        <select id="select-medio-desembolso" class="input-lg">
-          <option value="Efectivo">💵 Efectivo</option>
-          <option value="Nequi">📱 Nequi</option>
-          <option value="Bancolombia">🏦 Bancolombia</option>
+        <label class="field-label">8. Arqueo Mensual Obligatorio</label>
+        <select id="cfg27-arqueo" class="input-lg">
+          <option value="SI">Sí — activar control físico mensual</option>
+          <option value="NO">Opcional</option>
         </select>
 
-        <button type="button" id="btn-crear-prestamo" class="btn-primary">🤝 Registrar Desembolso de Préstamo</button>
-      </div>
-
-      <div class="card">
-        <h2>📋 Cartera Viva ($32.3M al 6% y 5%)</h2>
-        <input type="text" id="buscador-prestamos" class="input-lg" placeholder="🔍 Filtrar deudor en cartera..." />
-        <div id="lista-prestamos" class="list-container"></div>
-      </div>
-    </section>
-
-    <!-- PANTALLA 4: SEMÁFORO DE RIFAS MENSUALES ($9.000) -->
-    <section id="tab-rifas" class="tab-view">
-      <div class="card">
-        <div class="rifas-header-row">
-          <h2>🎟️ Semáforo Rifa Mensual ($9.000)</h2>
-          <select id="select-mes-semaforo" class="input-lg">
-            <option value="0">Enero</option>
-            <option value="1">Febrero</option>
-            <option value="2">Marzo</option>
-            <option value="3">Abril</option>
-            <option value="4">Mayo</option>
-            <option value="5">Junio</option>
-            <option value="6">Julio</option>
-            <option value="7">Agosto</option>
-            <option value="8">Septiembre</option>
-            <option value="9" selected>Octubre</option>
-            <option value="10">Noviembre</option>
-            <option value="11">Diciembre</option>
-          </select>
+        <div class="client-mini-badge" style="margin-top:8px;">
+          🌐 <strong>Portal Solo Lectura para Socios:</strong> Reservado para activar al arrancar el ciclo 2027 (cada socio consultará su propio saldo sin ver el de los demás).
         </div>
-        <div id="resumen-mes-rifa" class="client-mini-badge"></div>
-        <div id="lista-semaforo-rifas" class="list-container"></div>
-      </div>
-    </section>
 
-    <!-- PANTALLA 5: DIRECTORIO DE 57 SOCIOS -->
-    <section id="tab-socios" class="tab-view">
-      <div class="card">
-        <h2>👥 Estado de Cuenta Socios (41 Activos / 16 Retirados)</h2>
-        <input type="text" id="buscador-socios" class="input-lg" placeholder="🔍 Buscar por nombre o # de boleta..." />
-        <div id="lista-socios" class="list-container"></div>
+        <button type="button" id="btn-guardar-2027" class="btn-primary">💾 Guardar Parámetros Ciclo 2027</button>
       </div>
     </section>
 
   </main>
 
-  <!-- MODAL PARA PEGAR LA URL DE CONEXIÓN DE APPS SCRIPT -->
-  <div id="modal-url" class="modal hidden">
+  <!-- MODAL DE OPERACIÓN (ENTREGAR / ABONO / COMISIÓN / GASTO) -->
+  <div id="modal-operacion" class="modal hidden no-print">
     <div class="modal-box">
-      <h3>🔗 Conectar con tu Google Sheets</h3>
-      <p>Pega aquí la <strong>URL de la aplicación web</strong> que copiaste en Google Apps Script (termina en <code>/exec</code>):</p>
-      <input type="url" id="input-api-url" class="input-lg" placeholder="https://script.google.com/macros/s/.../exec" />
-      <div class="modal-actions">
-        <button type="button" id="btn-guardar-url" class="btn-primary">💾 Guardar y Conectar</button>
+      <div class="modal-header">
+        <h3 id="modal-op-titulo">Registrar Operación</h3>
+        <button type="button" class="close-btn" onclick="cerrarModal('modal-operacion')">✕</button>
+      </div>
+      <div id="modal-op-resumen" class="client-mini-badge"></div>
+
+      <div id="bloque-concepto-gasto" class="hidden">
+        <label class="field-label">Concepto del Gasto o Premio</label>
+        <input type="text" id="op-concepto-gasto" class="input-lg" placeholder="Ej: Premio rifa dic / Papelería / Comisión banco..." />
+      </div>
+
+      <label class="field-label">Monto ($ COP)</label>
+      <input type="number" id="op-monto" class="input-lg monto-input" inputmode="numeric" />
+
+      <label class="field-label" id="op-medio-label">Medio de Pago</label>
+      <div class="chip-group" id="op-grupo-medios">
+        <button type="button" class="chip active" data-medio="Efectivo">💵 Efectivo</button>
+        <button type="button" class="chip" data-medio="Nequi">📱 Nequi</button>
+        <button type="button" class="chip" data-medio="Bancolombia">🏦 Cuenta</button>
+      </div>
+
+      <label class="field-label">📸 Foto de Comprobante (Opcional - Sube a Drive)</label>
+      <input type="file" id="op-comprobante" accept="image/*" class="input-file" />
+
+      <label class="field-label">Observación (Opcional)</label>
+      <input type="text" id="op-obs" class="input-lg" placeholder="Ej: Entrega en efectivo / Transferencia..." />
+
+      <button type="button" id="btn-confirmar-op" class="btn-primary">✅ Confirmar y Guardar</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE ARQUEO FÍSICO VS. SISTEMA -->
+  <div id="modal-arqueo" class="modal hidden no-print">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🔍 Arqueo de Control (Físico vs. Sistema)</h3>
+        <button type="button" class="close-btn" onclick="cerrarModal('modal-arqueo')">✕</button>
+      </div>
+      <p class="muted-small">Cuenta tu plata real hoy y compárala al instante contra lo que dice el sistema.</p>
+
+      <label class="field-label">💵 Efectivo contado en mano (Sistema: <span id="arq-sis-efec">$0</span>)</label>
+      <input type="number" id="arq-real-efec" class="input-lg monto-input" inputmode="numeric" />
+
+      <label class="field-label">📱 Saldo real en Nequi (Sistema: <span id="arq-sis-nequi">$0</span>)</label>
+      <input type="number" id="arq-real-nequi" class="input-lg monto-input" inputmode="numeric" />
+
+      <label class="field-label">🏦 Saldo real en Cuenta (Sistema: <span id="arq-sis-cta">$0</span>)</label>
+      <input type="number" id="arq-real-cta" class="input-lg monto-input" inputmode="numeric" />
+
+      <div id="arq-preview-dif" class="client-mini-badge">Ingresa los valores para ver la diferencia...</div>
+
+      <label class="field-label">Nota del arqueo (Opcional)</label>
+      <input type="text" id="arq-obs" class="input-lg" placeholder="Ej: Arqueo noche viernes 4 dic" />
+
+      <button type="button" id="btn-confirmar-arqueo" class="btn-primary">💾 Guardar Acta de Arqueo en Sheets</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE TRASLADO ENTRE BOLSILLOS -->
+  <div id="modal-traslado" class="modal hidden no-print">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🔄 Mover Plata entre Bolsillos</h3>
+        <button type="button" class="close-btn" onclick="cerrarModal('modal-traslado')">✕</button>
+      </div>
+      <p class="muted-small">Úsalo cuando retires del banco a efectivo o consignes efectivo a Nequi/Cuenta.</p>
+      <label class="field-label">Sale de:</label>
+      <select id="traslado-origen" class="input-lg">
+        <option value="Efectivo">💵 Efectivo</option>
+        <option value="Nequi">📱 Nequi</option>
+        <option value="Bancolombia">🏦 Cuenta / Bancolombia</option>
+      </select>
+      <label class="field-label">Entra a:</label>
+      <select id="traslado-destino" class="input-lg">
+        <option value="Bancolombia">🏦 Cuenta / Bancolombia</option>
+        <option value="Nequi">📱 Nequi</option>
+        <option value="Efectivo">💵 Efectivo</option>
+      </select>
+      <label class="field-label">Monto a mover ($)</label>
+      <input type="number" id="traslado-monto" class="input-lg monto-input" placeholder="Ej: 500000" inputmode="numeric" />
+      <label class="field-label">Nota (Opcional)</label>
+      <input type="text" id="traslado-obs" class="input-lg" placeholder="Ej: Retiro cajero para liquidaciones" />
+      <button type="button" id="btn-confirmar-traslado" class="btn-primary">✅ Aplicar Traslado</button>
+    </div>
+  </div>
+
+  <!-- MODAL EXTRACTO FORMAL / PDF VERIFICABLE -->
+  <div id="modal-extracto" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-header no-print">
+        <h3>🧾 Comprobante Formal / PDF</h3>
+        <button type="button" class="close-btn" onclick="cerrarModal('modal-extracto')">✕</button>
+      </div>
+      <div id="area-imprimible-recibo" class="receipt-paper"></div>
+      <div class="card-actions no-print">
+        <button type="button" class="btn-action btn-deliver" onclick="window.print()">🖨️ Guardar PDF / Imprimir</button>
+        <button type="button" id="btn-extracto-a-wa" class="btn-action btn-wa-mini">📲 Enviar por WhatsApp</button>
       </div>
     </div>
   </div>
 
-  <!-- BARRA INFERIOR DE NAVEGACIÓN (5 BOTONES GRANDES) -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-target="tab-dashboard">
+  <!-- MODAL WHATSAPP -->
+  <div id="modal-whatsapp" class="modal hidden no-print">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>📲 Recibo para WhatsApp</h3>
+        <button type="button" class="close-btn" onclick="cerrarModal('modal-whatsapp')">✕</button>
+      </div>
+      <p class="muted-small">Número WhatsApp (opcional, con 57 adelante para abrir el chat directo):</p>
+      <div class="row-wa-tel">
+        <input type="tel" id="wa-telefono" class="input-lg" placeholder="Ej: 573001234567" />
+        <button type="button" id="btn-guardar-tel" class="btn-mini-dark">💾 Guardar</button>
+      </div>
+      <textarea id="wa-mensaje" class="textarea-wa" rows="9"></textarea>
+      <button type="button" id="btn-abrir-wa" class="btn-whatsapp">📲 Enviar por WhatsApp</button>
+    </div>
+  </div>
+
+  <!-- MODAL EDITAR GANANCIA -->
+  <div id="modal-ganancia" class="modal hidden no-print">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🎯 Ajustar Ganancia por Socio</h3>
+        <button type="button" class="close-btn" onclick="cerrarModal('modal-ganancia')">✕</button>
+      </div>
+      <div id="info-ganancia-maxima" class="client-mini-badge"></div>
+      <div class="quick-picks">
+        <button type="button" class="chip" onclick="document.getElementById('input-nueva-ganancia').value=323128">$323.128 (Exacto)</button>
+        <button type="button" class="chip" id="btn-pick-max">Usar Máx. Actual</button>
+      </div>
+      <label class="field-label">Valor por cada uno de los 39 socios ($)</label>
+      <input type="number" id="input-nueva-ganancia" class="input-lg monto-input" inputmode="numeric" />
+      <button type="button" id="btn-guardar-ganancia" class="btn-primary">💾 Actualizar toda la liquidación</button>
+    </div>
+  </div>
+
+  <!-- MODAL URL APPS SCRIPT -->
+  <div id="modal-url" class="modal hidden no-print">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🔗 Conectar con Google Sheets</h3>
+        <button type="button" class="close-btn" onclick="cerrarModal('modal-url')">✕</button>
+      </div>
+      <p class="muted-small">Pega la URL de tu aplicación web de Google Apps Script (termina en <code>/exec</code>):</p>
+      <input type="url" id="input-api-url" class="input-lg" placeholder="https://script.google.com/macros/s/.../exec" />
+      <button type="button" id="btn-guardar-url" class="btn-primary">💾 Guardar y Conectar</button>
+    </div>
+  </div>
+
+  <!-- BARRA DE NAVEGACIÓN INFERIOR (5 PESTAÑAS) -->
+  <nav class="bottom-nav no-print">
+    <button class="nav-btn active" data-target="tab-caja">
       <span>📊</span><small>Caja</small>
     </button>
-    <button class="nav-btn" data-target="tab-caja">
-      <span>➕</span><small>Registrar</small>
+    <button class="nav-btn" data-target="tab-liquidar">
+      <span>👥</span><small>Liquidar</small>
     </button>
-    <button class="nav-btn" data-target="tab-prestamos">
-      <span>🤝</span><small>Préstamos</small>
+    <button class="nav-btn" data-target="tab-cobros">
+      <span>📋</span><small>Cobros</small>
     </button>
-    <button class="nav-btn" data-target="tab-rifas">
-      <span>🎟️</span><small>Rifas</small>
+    <button class="nav-btn" data-target="tab-historial">
+      <span>📜</span><small>Bitácora</small>
     </button>
-    <button class="nav-btn" data-target="tab-socios">
-      <span>👥</span><small>Socios</small>
+    <button class="nav-btn" data-target="tab-2027">
+      <span>🛠️</span><small>2027</small>
     </button>
   </nav>
 
